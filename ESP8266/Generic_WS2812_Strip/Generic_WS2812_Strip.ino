@@ -859,11 +859,15 @@ void entertainment() { // entertainment function
       entertainmentRun = true;
     }
     lastEPMillis = millis(); // update variable with last received package timestamp
-    Udp.read(packetBuffer, packetSize);
+    packetSize = Udp.read(packetBuffer, sizeof(packetBuffer)); // never read more than the buffer can hold
     for (uint8_t i = 0; i < packetSize / 4; i++) { // loop with every light. There are 4 bytes for every light (light number, red, green, blue)
-      lights[packetBuffer[i * 4]].currentColors[0] = packetBuffer[i * 4 + 1] * rgb_multiplier[0] / 100;
-      lights[packetBuffer[i * 4]].currentColors[1] = packetBuffer[i * 4 + 2] * rgb_multiplier[1] / 100;
-      lights[packetBuffer[i * 4]].currentColors[2] = packetBuffer[i * 4 + 3] * rgb_multiplier[2] / 100;
+      uint8_t light = packetBuffer[i * 4];
+      if (light >= lightsCount) { // not one of our lights
+        continue;
+      }
+      lights[light].currentColors[0] = packetBuffer[i * 4 + 1] * rgb_multiplier[0] / 100;
+      lights[light].currentColors[1] = packetBuffer[i * 4 + 2] * rgb_multiplier[1] / 100;
+      lights[light].currentColors[2] = packetBuffer[i * 4 + 3] * rgb_multiplier[2] / 100;
     }
     for (uint8_t light = 0; light < lightsCount; light++) { 
       if (lightsCount > 1) {
