@@ -621,6 +621,7 @@ void setup() {
     wifiManager.setSTAStaticIPConfig(address, gateway, submask);
   }
 
+  wifiManager.setConfigPortalTimeout(120); // after a power cut the light can boot faster than the router, so restart and try again instead of staying in the portal
   if (!wifiManager.autoConnect(lightName)) { // light was not connected to wifi and not configured so reset.
     delay(3000);
     ESP.reset();
